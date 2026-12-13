@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorul din bucătăria bunicii</title>
+<style>
+:root{--ink:#28352e;--green:#466b4d;--cream:#fff8e9;--gold:#e4b85c;--pink:#d77e72;--blue:#6c9ca3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4efe4;color:var(--ink);line-height:1.5}
+header{background:linear-gradient(130deg,#365c43,#78966d);color:white;padding:42px 20px;text-align:center}
+header .eyebrow{letter-spacing:.15em;text-transform:uppercase;font-size:.78rem}
+header h1{font-family:Georgia,serif;font-size:clamp(2rem,6vw,3.8rem);line-height:1.05;margin:.45em auto;max-width:900px}
+header p{max-width:720px;margin:auto;font-size:1.08rem}
+main{max-width:1100px;margin:auto;padding:22px}
+.toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+button,.tab{border:0;border-radius:999px;padding:11px 18px;font-weight:700;cursor:pointer;background:#e8dfcb;color:#334337}
+button.active,.primary{background:var(--green);color:white}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.intro,.panel,.station,.teacherbox{background:white;border-radius:20px;padding:22px;box-shadow:0 6px 24px #463d2510;margin:16px 0}
+h2,h3{font-family:Georgia,serif;color:#35563c}h2{font-size:1.8rem;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.station{margin:0;border:1px solid #e8e0d1}.station .emoji{font-size:2rem}.station h3{margin:.25em 0}
+.station p{margin:.35em 0}.station button{margin-top:10px}
+.tag{display:inline-block;background:#f7edda;border-radius:20px;padding:4px 10px;font-size:.78rem;font-weight:700}
+.hidden{display:none!important}.quiz{background:#f8f5ed;border-radius:14px;padding:16px;margin-top:14px}
+.options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.options button{border:1px solid #d6d0c3;background:white}
+.feedback{font-weight:700;min-height:1.5em}.good{color:#287348}.bad{color:#a4493d}
+footer{text-align:center;padding:30px;color:#667267}
+.small{font-size:.92rem;color:#59665d}.safety{border-left:5px solid #d7a64b;background:#fff7e6;padding:13px 16px;border-radius:10px}
+.progress{height:10px;background:#e7e1d4;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:#668b5c;transition:width .25s}
+a{color:#315d42}
+@media(max-width:600px){main{padding:14px}.intro,.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">Școala Gimnazială „Laurențiu Ulici” · Rona de Jos</div>
+ <h1>Laboratorul din bucătăria bunicii</h1>
+ <p>Descoperim știința prin joacă, observație și experimente simple din gospodărie.</p>
+</header>
+<main>
+ <section class="intro">
+  <span class="tag">Cerc pedagogic · Științele naturii prin experimente accesibile</span>
+  <h2>Bine ai venit în laborator!</h2>
+  <p>Alege modul de explorare. La fiecare stație, pornește de la o predicție, observă și apoi explică ce s-a întâmplat.</p>
+  <div class="tabs">
+   <button class="tab active" id="childTab" onclick="setMode('child')">🧒 Modul copil</button>
+   <button class="tab" id="teacherTab" onclick="setMode('teacher')">👩‍🏫 Modul cadru didactic</button>
+  </div>
+ </section>
+ <section id="childMode">
+  <div class="panel">
+   <h2>Pașaportul micului cercetător</h2>
+   <p>Explorează cele șase stații și adună câte o ștampilă virtuală pentru fiecare provocare rezolvată.</p>
+   <div class="progress"><span id="progressBar"></span></div>
+   <p class="small" id="progressText">0 din 6 stații completate</p>
+  </div>
+  <div class="grid" id="stations"></div>
+  <div class="panel">
+   <h2>Felicitări, cercetătorule!</h2>
+   <p id="finalText">După ce rezolvi provocările, aici vei vedea mesajul de final.</p>
+  </div>
+ </section>
+ <section id="teacherMode" class="hidden">
+  <div class="teacherbox">
+   <h2>Ghid pentru cadrul didactic</h2>
+   <p><b>Scop:</b> dezvoltarea deprinderilor de investigare prin formularea unei predicții, observarea fenomenului și compararea rezultatului cu ideea inițială.</p>
+   <p><b>Organizare la simultan:</b> copiii din CP formulează predicții cu pictograme, descriu oral și desenează; elevii clasei I notează cuvinte-cheie, numără sau măsoară cu lingurița și îi sprijină pe colegii mai mici.</p>
+   <p><b>Metodă:</b> predicție → experiment → observație → explicație → reflecție.</p>
+   <p><b>Durată:</b> activitatea inițială este proiectată pentru 45 de minute sau trei secvențe scurte; atelierul pentru cadre didactice poate fi organizat în aproximativ 50–60 de minute.</p>
+  </div>
+  <div id="teacherStations"></div>
+  <div class="teacherbox">
+   <h2>Desfășurarea atelierului</h2>
+   <ol>
+    <li>Deschiderea și distribuirea pașapoartelor – 5 minute.</li>
+    <li>Experiment-surpriză: „Oul care plutește” – 3 minute.</li>
+    <li>Rotația pe cinci stații – 25–30 de minute.</li>
+    <li>Prezentarea fotografiilor, fișelor și codurilor QR – 5 minute.</li>
+    <li>Reflecție: „Ce aș folosi mâine la clasa mea?” – 5–7 minute.</li>
+    <li>Încheiere și distribuirea infograficului – 3 minute.</li>
+   </ol>
+   <h3>Reguli de siguranță</h3>
+   <ul><li>Nu gustăm nimic din experimente.</li><li>Ne spălăm pe mâini după atingerea oului crud.</li><li>Apa caldă/fierbinte este manipulată de cadrul didactic.</li><li>Apa filtrată nu este potabilă și nu se bea.</li><li>La vulcan lucrăm pe o tavă cu margini și nu atingem ochii cu mâinile ude de oțet.</li></ul>
+  </div>
+ </section>
+</main>
+<footer>„Bunica știa știință!” · Material digital pentru explorare și reflecție</footer>
+<script>
+const data=[
+{title:"Oul care plutește",place:"Bucătăria · CP",emoji:"🥚",materials:"Un pahar mare, apă, un ou crud, sare și o linguriță.",steps:"Pune oul în apă simplă și observă că se scufundă. Adaugă sare treptat, amestecând. În materialul proiectului, oul începe să urce după aproximativ 6–8 lingurițe.",observe:"În apa cu sare, oul poate începe să plutească. Apa sărată are densitate mai mare și susține mai bine oul.",question:"Ce se întâmplă cu oul când adăugăm suficientă sare?",answers:["Se ridică și poate pluti","Dispare","Se transformă în sare"],correct:0,child:"Apa cu sare este mai densă decât apa simplă. De aceea, oul poate fi susținut și poate pluti.",teacher:"CP: predicție prin pictograme și desen înainte/după. Clasa I: numără lingurițele și completează: «Oul a plutit după ___ lingurițe». Competențe menționate în material: CP 4.1, 4.2, 5.1; clasa I 4.1, 4.2, 6.1.",safety:"Nu gustăm apa sau oul. Spălăm mâinile după atingerea oului crud."},
+{title:"Balonul care se umflă singur",place:"Cămara · clasa I",emoji:"🎈",materials:"O sticlă mică de plastic, drojdie, 2 lingurițe de zahăr, apă caldă (nu fierbinte) și un balon.",steps:"Pune apă caldă în sticlă, adaugă zahărul și drojdia, apoi așază balonul peste gura sticlei. Așteaptă aproximativ 15–20 de minute.",observe:"Balonul se poate umfla deoarece drojdia produce un gaz în timpul folosirii zahărului.",question:"Ce umflă balonul?",answers:["Aer suflat de copil","Gaz produs de drojdie","Nisip"],correct:1,child:"Drojdia folosește zahărul și produce un gaz. Gazul se adună în balon. Un proces asemănător ajută aluatul să crească.",teacher:"Clasa I: desen înainte/după, observarea consecinței amestecului drojdie–zahăr și măsurarea duratei cu ceasul clasei. Competențe menționate: 4.1, 4.2, 6.2.",safety:"Apa trebuie să fie caldă, nu fierbinte; cadrul didactic o pregătește și o toarnă."},
+{title:"Varza fermecată",place:"Grădina · clasa a II-a",emoji:"🥬",materials:"Frunze de varză roșie, apă fierbinte, trei pahare transparente, oțet, bicarbonat.",steps:"Pregătește infuzia mov din varză roșie. Pune lichid în trei pahare. Adaugă oțet în primul, bicarbonat în al doilea și păstrează al treilea pentru comparație.",observe:"Cu oțet, culoarea devine roz-roșiatică; cu bicarbonat, poate deveni verde-albăstruie; paharul de control rămâne mov.",question:"Ce culoare capătă zeama de varză roșie când adăugăm oțet?",answers:["Roz-roșiatică","Neagră","Galbenă"],correct:0,child:"Zeama de varză roșie își schimbă culoarea în funcție de lichidul adăugat. Este un indicator natural.",teacher:"Clasa a II-a: descrierea etapelor, observarea schimbărilor și înregistrarea rezultatelor într-un tabel. Competențe menționate: 4.1, 4.2, 5.1.",safety:"Apa fierbinte este manipulată numai de cadrul didactic. Lichidele nu se gustă."},
+{title:"Filtrul de apă cu lână și nisip",place:"Șura cu lână · clasa a III-a",emoji:"💧",materials:"O sticlă de plastic tăiată, lână sau vată, cărbune pisat, nisip, pietriș și apă tulbure.",steps:"Așază partea de sus a sticlei ca pâlnie. Pune straturile în ordinea indicată în material: lână, cărbune, nisip, pietriș. Toarnă încet apa tulbure.",observe:"Apa care iese poate fi mai limpede, deoarece straturile rețin o parte din particule.",question:"Apa obținută prin filtrul improvizat este bună de băut?",answers:["Da, întotdeauna","Nu, nu este potabilă","Doar dacă este colorată"],correct:1,child:"Filtrul poate face apa să pară mai limpede, dar nu îndepărtează neapărat microbii sau toate substanțele. Nu bem apa filtrată.",teacher:"Clasa a III-a: urmează etapele unui plan, compară apa înainte și după, formulează concluzii și discută despre protejarea apei. Competențe menționate: 2.1, 2.2, 2.4, 3.2.",safety:"Apa filtrată nu este potabilă. Nu se bea și se aruncă după activitate."},
+{title:"Vulcanul fermecat al bunicii",place:"Pivnița · clasa a IV-a",emoji:"🌋",materials:"Un borcănel, un blid sau o tavă, plastilină sau aluat, bicarbonat, câteva picături de detergent de vase, zeamă mov de varză roșie și oțet.",steps:"Modelează un munte în jurul borcănelului. Pune în borcănel 2 linguri de bicarbonat, puțin detergent și 3–4 linguri de zeamă de varză: zeama se face verde-albastră. Toarnă încet oțetul în borcănel.",observe:"Lava spumoasă iese din vulcan și își schimbă culoarea: din verde-albastru trece în mov, iar dacă mai turnăm oțet devine roz.",question:"Ce face spuma care iese din vulcan?",answers:["Un gaz care se formează din oțet și bicarbonat","Apa fierbinte","Plastilina care se topește"],correct:0,child:"Oțetul și bicarbonatul se transformă într-un gaz, iar gazul face spumă. Zeama de varză roșie arată prin culoare ce se întâmplă în amestec.",teacher:"Clasa a IV-a: elevii identifică relația dintre oțet, bicarbonat și spumă, își fac planul să afle cu cât bicarbonat iese cea mai multă lavă și trec rezultatele într-un tabel. Competențe: 1.1, 2.1, 2.3, 2.4.",safety:"Nu atingem ochii cu mâinile ude de oțet. Lucrăm pe o tavă cu margini și ne spălăm pe mâini la final."}
+,{title:"Curcubeul bunicii",place:"La intrare · CP + clasa I",emoji:"🌈",materials:"5 pahare transparente, apă, colorant alimentar roșu, galben și albastru, 4 fâșii de prosop de hârtie.",steps:"Pune apă colorată în paharele 1, 3 și 5 (roșu, galben, albastru) și lasă goale paharele 2 și 4. Leagă paharele vecine cu fâșii de prosop de hârtie îndoite. Așteaptă 30–60 de minute.",observe:"Apa urcă pe hârtie și trece în paharele goale. Acolo culorile se amestecă: roșu și galben dau portocaliu, galben și albastru dau verde.",question:"Ce culoare apare în paharul dintre galben și albastru?",answers:["Verde","Negru","Alb"],correct:0,child:"Hârtia are găuri foarte mici, ca niște țevi, prin care apa urcă. Când apa galbenă și cea albastră se întâlnesc, se face verde. La fel urcă apa din pământ în tulpina plantelor.",teacher:"CP + clasa I: predicție cu pictograme, observație din oră în oră, denumirea culorilor obținute. Experimentul se pornește cu o oră înainte de atelier și se așază la intrare.",safety:"Nu bem apa colorată. Ștergem imediat apa vărsată pe jos."}
+];
+let done=new Set();
+function setMode(mode){document.getElementById('childMode').classList.toggle('hidden',mode!=='child');document.getElementById('teacherMode').classList.toggle('hidden',mode!=='teacher');document.getElementById('childTab').classList.toggle('active',mode==='child');document.getElementById('teacherTab').classList.toggle('active',mode==='teacher')}
+function render(){
+ document.getElementById('stations').innerHTML=data.map((d,i)=>`<article class="station" id="statie-${i+1}"><div class="emoji">${d.emoji}</div><span class="tag">${d.place}</span><h3>${d.title}</h3><p class="small">${d.materials}</p><button class="primary" onclick="openQuiz(${i})">Deschide provocarea</button><div id="quiz${i}" class="quiz hidden"></div><p id="stamp${i}" class="small">${done.has(i)?'⭐ Stație completată':''}</p></article>`).join('');
+ document.getElementById('teacherStations').innerHTML=data.map((d,i)=>`<article class="teacherbox"><h3>${d.emoji} ${d.title} — ${d.place}</h3><p><b>Materiale:</b> ${d.materials}</p><p><b>Pași:</b> ${d.steps}</p><p><b>Observație și explicație:</b> ${d.observe} ${d.child}</p><p><b>Valorificare didactică:</b> ${d.teacher}</p><p class="safety"><b>Siguranță:</b> ${d.safety}</p></article>`).join('');
+ updateProgress();
+}
+function openQuiz(i){let d=data[i],el=document.getElementById('quiz'+i);el.classList.remove('hidden');el.innerHTML=`<b>Mai întâi, gândește-te:</b><p>Ce crezi că se va întâmpla? Alege răspunsul:</p><div class="options">${d.answers.map((a,j)=>`<button onclick="answer(${i},${j})">${a}</button>`).join('')}</div><p id="feedback${i}" class="feedback"></p><p id="explain${i}" class="small"></p><p><b>Pașii experimentului:</b> ${d.steps}</p><p><b>Ce observăm:</b> ${d.observe}</p><p class="safety"><b>Atenție:</b> ${d.safety}</p>`}
+function answer(i,j){let d=data[i],f=document.getElementById('feedback'+i),e=document.getElementById('explain'+i);if(j===d.correct){f.textContent='Bravo! Ai găsit răspunsul corect!';f.className='feedback good';e.textContent=d.child;done.add(i);document.getElementById('stamp'+i).textContent='⭐ Stație completată';updateProgress()}else{f.textContent='Mai încearcă! Privește cu atenție experimentul.';f.className='feedback bad';e.textContent='Indiciu: gândește-te la ce se schimbă în timpul experimentului.'}}
+function updateProgress(){let n=done.size;document.getElementById('progressBar').style.width=(n/data.length*100)+'%';document.getElementById('progressText').textContent=n+' din '+data.length+' stații completate';document.getElementById('finalText').textContent=n===data.length?'Ai vizitat toate stațiile! Ești un mic cercetător curios.':'Mai ai '+(data.length-n)+' stații de explorat. Mult succes!'}
+render();
+function goHash(){const m=/^#statie-([1-6])$/.exec(location.hash);if(!m)return;const i=+m[1]-1;setMode('child');openQuiz(i);const el=document.getElementById('statie-'+(i+1));if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+window.addEventListener('hashchange',goHash);goHash();
+</script>
+</body></html>
