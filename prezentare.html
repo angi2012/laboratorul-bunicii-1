@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorul bunicii – prezentare interactivă</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jucăuș dar îngrijit, pentru copii și profesori.
+   IDEA: un caiet-pașaport de cercetător cu chenar de ștergar maramureșean.
+   PICTURE: desene mari ale fiecărui experiment, cu ștampile.
+   COLOUR and TYPE: alb, negru cald, roșu de ștergar, Nunito rotunjit.
+   LAYOUT: o pagină odată, navigare cu butoane mari, siguranță mereu jos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1613);--paper:light-dark(#fbf8f3,#24201c);--ink:light-dark(#1f1a17,#f3ede6);--mute:light-dark(#5b524b,#c4bab0);--red:light-dark(#a3221d,#e0574f);--line:light-dark(#1f1a17,#8b8178);--ok:light-dark(#1f6b3a,#6fcf8f);--soft:light-dark(#f3e6e4,#3a2422)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.orn{height:12px;background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,var(--ink) 0 6px,transparent 6px 12px)}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:999px;min-height:44px;padding:10px 20px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+h1,h2{font-weight:900;line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,56px)}h2{font-size:clamp(28px,4.5vw,40px)}
+h3{margin:0 0 6px;font-size:14px;font-weight:900;color:var(--red);letter-spacing:.04em}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px)}
+.top b{font-size:16px}.top .nav{display:flex;gap:8px;flex-wrap:wrap}
+.top .nav button{min-height:40px;padding:6px 14px;font-size:15px}
+</style>
+<header>
+<div class="top"><b>Laboratorul din bucătăria bunicii</b>
+<nav class="nav" aria-label="Navigare"><button data-go="pasaport">Pașaport</button><button data-go="ghid">Ghidul profesorului</button><button data-go="atelier">Atelier</button></nav></div>
+<div class="orn"></div>
+</header>
+
+<style>
+main{flex:1;padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1180px;width:100%;margin:0 auto}
+.page{display:none;animation:in .35s ease}.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.cover p.lead{font-size:20px;color:var(--mute);margin:0 0 20px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.art{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px}
+.art svg{width:100%;height:auto;display:block}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:20px}
+.obj{border:2px solid var(--line);border-radius:18px;background:var(--paper);padding:12px;text-align:center;border-radius:18px;position:relative;min-height:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.obj svg{width:100%;max-width:150px;height:auto}
+.obj .st{font-size:13px;font-weight:800;color:var(--mute)}
+.stamp{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;border:3px solid var(--red);color:var(--red);font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;transform:rotate(-14deg);background:var(--bg)}
+.obj.done .stamp{display:flex}
+.bar{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.station{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.tag{display:inline-block;font-size:14px;font-weight:900;background:var(--soft);color:var(--red);padding:4px 12px;border-radius:99px;margin-bottom:8px}
+.box{border:2px solid var(--line);border-radius:18px;padding:18px;background:var(--paper);margin-top:14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.opts button{border-radius:14px;text-align:left}
+.opts button.sel{background:var(--ink);color:var(--bg)}
+.fb{font-weight:900;min-height:1.5em;margin:8px 0 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.exp{display:none;margin-top:10px}.exp.on{display:block}
+.order{display:flex;gap:8px;flex-wrap:wrap;min-height:48px;border:2px dashed var(--line);border-radius:14px;padding:8px;margin:8px 0}
+.order span{background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 12px;font-weight:800}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:26px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols .box{margin:0}
+ol.time{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+ol.time li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:10px}
+ol.time b{font-size:22px;color:var(--red);white-space:nowrap}
+.dip{max-width:760px;margin:0 auto;border:3px solid var(--ink);border-radius:8px;padding:clamp(20px,4vw,44px);background:var(--paper);text-align:center;position:relative}
+.dip:before,.dip:after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,var(--ink) 0 6px,transparent 6px 12px)}
+.dip:before{top:0}.dip:after{bottom:0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:left;margin-top:18px}
+label{font-weight:800;font-size:14px;display:grid;gap:4px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.full{grid-column:1/-1}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.grid5{grid-template-columns:repeat(2,minmax(0,1fr))}.grid5 .obj:last-child{grid-column:1/-1}}
+@media(max-width:700px){.cover,.station,.cols,.form{grid-template-columns:minmax(0,1fr)}ol.time li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+
+<section class="page" id="p-coperta">
+<div class="cover">
+<div>
+<span class="tag">Școala Gimnazială „Laurențiu Ulici” · Rona de Jos</span>
+<h1>Laboratorul din bucătăria bunicii</h1>
+<p class="lead">Descoperim știința prin joacă și experimente cu lucruri din gospodărie: ou, drojdie, varză, lână și oțet.</p>
+<div class="btns"><button class="pri" data-go="pasaport">Intră în laborator</button><button data-go="ghid">Ghidul profesorului</button></div>
+</div>
+<div class="art"><svg viewBox="0 0 420 300" role="img" aria-label="Masă cu ștergar, lupă, ou, varză și cartof" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<rect x="20" y="200" width="380" height="70" rx="6" fill="#fff" stroke="#1f1a17"/>
+<path d="M20 214 H400 M20 256 H400" stroke="#a3221d" stroke-width="6" stroke-dasharray="12 8"/>
+<ellipse cx="90" cy="186" rx="24" ry="30" fill="#fffaf2" stroke="#1f1a17"/>
+<circle cx="200" cy="168" r="44" fill="#8e6bb8" stroke="#1f1a17"/><path d="M200 126 C180 150 180 186 200 210 M170 140 C190 160 210 160 230 140" stroke="#5b3d86"/>
+<ellipse cx="320" cy="190" rx="42" ry="26" fill="#d9b77e" stroke="#1f1a17"/><circle cx="305" cy="184" r="3" fill="#1f1a17"/><circle cx="332" cy="196" r="3" fill="#1f1a17"/>
+<circle cx="300" cy="80" r="44" fill="#dcebf5" fill-opacity=".6" stroke="#1f1a17" stroke-width="6"/><path d="M332 112 L380 160" stroke="#1f1a17" stroke-width="12"/>
+<path d="M70 70 l8 -18 l8 18 l18 8 l-18 8 l-8 18 l-8 -18 l-18 -8 Z" fill="#a3221d" stroke="none"/>
+</svg></div>
+</div>
+</section>
+
+<section class="page" id="p-pasaport">
+<span class="tag">Pașaportul micului cercetător</span>
+<h2>Vizitează toate stațiile și descoperă ce se ascunde în gospodăria bunicii!</h2>
+<p class="small">Atinge un obiect ca să intri în stația lui. La fiecare provocare rezolvată primești o ștampilă.</p>
+<div class="grid5" id="objs"></div>
+<div class="bar" aria-hidden="true"><i id="barI"></i></div>
+<p id="progT" class="small"></p>
+<div class="btns"><button class="pri" data-go="diploma">Spre diplomă</button><button id="reset">Începe de la capăt</button></div>
+</section>
+
+<div id="stations"></div>
+
+<section class="page" id="p-ghid">
+<span class="tag">Modul cadru didactic</span>
+<h2>Ghidul profesorului</h2>
+<p><b>Scop:</b> elevii învață să cerceteze: fac o predicție, observă fenomenul, compară rezultatul cu ideea de la început și explică ce s-a întâmplat.</p>
+<div class="cols">
+<div class="box"><h3>OBIECTIVE OPERAȚIONALE</h3><ul><li>să formuleze o predicție simplă;</li><li>să observe și să descrie schimbările, prin cuvinte sau desene;</li><li>să compare rezultatul cu predicția;</li><li>să respecte regulile de siguranță și de lucru în echipă.</li></ul></div>
+<div class="box"><h3>METODA</h3><p style="font-size:20px;font-weight:900;margin:0">Predicție → experiment → observație → explicație → reflecție</p></div>
+<div class="box"><h3>ORGANIZAREA LA SIMULTAN</h3><p><b>CP:</b> predicții cu pictograme ☺ / ☹, descriere orală, desen înainte și după.</p><p><b>Clasa I:</b> cuvinte-cheie, numără și măsoară cu lingurița, îi ajută pe cei mici.</p></div>
+<div class="box"><h3>COMPETENȚE SPECIFICE</h3><p class="small" style="margin:0">CP: 4.1, 4.2, 5.1 · Clasa I: 4.1, 4.2, 6.1, 6.2 · Clasa a II-a: 4.1, 4.2, 5.1 (Matematică și explorarea mediului)<br>Clasa a III-a: 2.1, 2.2, 2.4, 3.2 · Clasa a IV-a: 1.1, 2.1, 2.3, 2.4 (Științe ale naturii)</p></div>
+</div>
+<div class="pager"><button data-go="coperta">← Coperta</button><button class="pri" data-go="atelier">Atelierul →</button></div>
+</section>
+
+<section class="page" id="p-atelier">
+<span class="tag">Cercul pedagogic</span>
+<h2>Atelierul cu cadrele didactice, în 50–60 de minute</h2>
+<ol class="time">
+<li><b>5 min</b><span>Deschiderea: prezentăm ideea și împărțim pașapoartele.</span></li>
+<li><b>3 min</b><span>Experimentul-surpriză „Oul care plutește”, cu întrebarea „Ce credeți că se va întâmpla?”</span></li>
+<li><b>25–30 min</b><span>Rotația pe cele 5 stații, câte 5 minute la fiecare, cu ștampilă în pașaport.</span></li>
+<li><b>5 min</b><span>Fotografii, fișe completate de copii și coduri QR cu vocile elevilor.</span></li>
+<li><b>5–7 min</b><span>Reflecția: fiecare scrie pe un bilețel „Ce aș folosi mâine la clasa mea?”</span></li>
+<li><b>3 min</b><span>Încheierea: fiecare participant primește infograficul pe A4.</span></li>
+</ol>
+<div class="box"><h3>REFLECȚIE</h3><label>Ce aș folosi mâine la clasa mea?<textarea id="refl" rows="3" placeholder="Scrie aici…"></textarea></label></div>
+<div class="pager"><button data-go="ghid">← Ghidul profesorului</button><button class="pri" data-go="diploma">Diploma →</button></div>
+</section>
+
+<section class="page" id="p-diploma">
+<div class="dip">
+<span class="tag">Diploma cercetătorului</span>
+<h2>Felicitări, cercetătorule!</h2>
+<p style="font-size:19px">Am vizitat cele cinci stații și am descoperit știința din gospodăria bunicii.</p>
+<p id="dipStamps" class="small"></p>
+<div class="form">
+<label>Numele<input id="dNume" autocomplete="off"></label>
+<label>Data<input id="dData" type="date"></label>
+<label class="full">Stația preferată<select id="dStatie"><option value="">Alege…</option></select></label>
+<label class="full">Ce am învățat<textarea id="dInv" rows="3"></textarea></label>
+</div>
+<p class="small">Fă o captură de ecran ca să păstrezi diploma.</p>
+</div>
+<div class="pager"><button data-go="pasaport">← Înapoi la pașaport</button><button data-go="coperta">Coperta</button></div>
+</section>
+</main>
+
+<style>
+.safe{border-top:2px solid var(--line);padding:10px max(4vw,16px);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center}
+.safe b{color:var(--red)}
+</style>
+<footer class="safe" aria-label="Reguli de siguranță"><b>Siguranță:</b><span>nu gustăm nimic</span><span>ne spălăm pe mâini după oul crud</span><span>apa fierbinte o toarnă adultul</span><span>apa filtrată nu se bea</span><span>la vulcan lucrăm pe tavă și ferim ochii</span></footer>
+
+<script>
+{
+const S=[
+{id:1,name:"Oul care plutește",place:"Bucătăria · CP",
+svg:`<path d="M50 40 L60 170 H140 L150 40" /><path d="M53 70 L60 170 H140 L147 70 Z" fill="#dcebf5" stroke="none"/><path d="M50 40 L60 170 H140 L150 40"/><ellipse cx="100" cy="86" rx="20" ry="26" fill="#fffaf2"/><path d="M168 150 V104 M160 112 L168 104 L176 112"/>`,
+type:"one",q:"Ce se întâmplă dacă adăugăm destulă sare în apă?",opts:["Oul se ridică","Oul dispare","Nu se schimbă nimic"],ok:0,
+exp:"Apa sărată are densitate mai mare decât apa simplă și împinge oul în sus. De aceea în mare înoți mai ușor.",
+cls:"CP: desenează oul înainte și după. Clasa I: numără lingurițele de sare (de obicei 6–8)."},
+{id:2,name:"Balonul care se umflă singur",place:"Cămara · clasa I",
+svg:`<ellipse cx="100" cy="52" rx="32" ry="36" fill="#f2b8b5"/><path d="M74 172 H126 V120 Q126 106 114 100 V88 H86 V100 Q74 106 74 120 Z" fill="#fff"/><path d="M75 146 H125 V171 H75 Z" fill="#f3e3c3" stroke="none"/><path d="M74 172 H126 V120 Q126 106 114 100 V88 H86 V100 Q74 106 74 120 Z"/>`,
+type:"multi",q:"Ce ingrediente punem în sticlă? Alege-le pe toate cele potrivite.",opts:["apă caldă","zahăr","drojdie","nisip","oțet","sare"],ok:[0,1,2],
+exp:"Drojdia „mănâncă” zahărul și scoate un gaz. Gazul umflă balonul, la fel cum crește aluatul de pâine al bunicii.",
+cls:"Clasa I: măsoară cu ceasul clasei cât durează până se umflă balonul (15–20 de minute)."},
+{id:3,name:"Varza fermecată",place:"Grădina · clasa a II-a",
+svg:`<path d="M22 80 L30 170 H66 L74 80 Z" fill="#e9a3c0" stroke="none"/><path d="M82 80 L90 170 H126 L134 80 Z" fill="#8e6bb8" stroke="none"/><path d="M142 80 L150 170 H186 L194 80 Z" fill="#6db3a6" stroke="none"/><path d="M18 40 L30 170 H66 L78 40 M78 40 L90 170 H126 L138 40 M138 40 L150 170 H186 L198 40"/>`,
+type:"one",q:"Ce culoare capătă zeama de varză roșie când adăugăm oțet?",opts:["Roz-roșiatică","Neagră","Galbenă"],ok:0,
+exp:"Varza roșie este un indicator natural. Cu oțet (acru) devine roz-roșiatică, iar cu bicarbonat (leșios) devine verde-albăstruie.",
+cls:"Clasa a II-a: înregistrează rezultatele într-un tabel cu coloanele „acru” și „leșios”."},
+{id:4,name:"Filtrul de apă",place:"Șura cu lână · clasa a III-a",
+svg:`<path d="M52 34 H148 V46 H52 Z" fill="#b9b4aa" stroke="none"/><path d="M52 46 H148 V58 H52 Z" fill="#e8d3a0" stroke="none"/><path d="M52 58 H148 V70 H52 Z" fill="#3a3a3a" stroke="none"/><path d="M53 71 H147 L128 92 H72 Z" fill="#fff" stroke="none"/><path d="M50 30 H150 V70 L114 108 V122 H86 V108 L50 70 Z"/><path d="M64 136 H136 V176 H64 Z"/><path d="M66 150 H134 V174 H66 Z" fill="#dcebf5" stroke="none"/>`,
+type:"order",q:"Pune straturile în ordine, de jos în sus: atinge-le pe rând.",opts:["lână","cărbune","nisip","pietriș"],ok:[0,1,2,3],
+q2:"Putem bea apa filtrată?",opts2:["Da, întotdeauna","NU, nu este potabilă"],ok2:1,
+exp:"Fiecare strat oprește altă murdărie și apa iese mai limpede. Dar nu e bună de băut: microbii pot rămâne în ea.",
+cls:"Clasa a III-a: urmează planul dat, compară apa înainte și după, formulează concluzii."},
+{id:5,name:"Vulcanul fermecat",place:"Pivnița · clasa a IV-a",
+svg:`<path d="M20 178 Q100 190 180 178"/><path d="M40 176 L84 84 H116 L160 176 Z" fill="#b88a5a"/><path d="M84 84 Q74 64 88 56 Q92 38 106 46 Q122 36 124 56 Q136 66 116 84 Z" fill="#e9a3c0"/><path d="M88 88 Q78 116 90 134 M112 88 Q124 120 110 144" stroke="#6db3a6" stroke-width="9"/><path d="M100 88 Q98 110 104 122" stroke="#8e6bb8" stroke-width="9"/><circle cx="92" cy="40" r="4"/><circle cx="114" cy="30" r="4"/><circle cx="130" cy="46" r="3"/>`,
+type:"one",q:"Ce face spuma care iese din vulcan?",opts:["Plastilina care se topește","Un gaz care se formează din oțet și bicarbonat","Apa fierbinte"],ok:1,
+exp:"Oțetul și bicarbonatul se transformă într-un gaz, iar gazul face spumă. Zeama de varză roșie arată prin culoare ce se întâmplă: din verde-albastru (bicarbonat) trece în mov, apoi în roz (oțet).",
+cls:"Clasa a IV-a: își fac singuri planul să afle cu cât bicarbonat iese cea mai multă lavă și trec rezultatele într-un tabel."}
+];
+const KEY="lab-bunicii-v1";let st={done:[],d:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const svgWrap=(s,lbl)=>`<svg viewBox="0 0 200 190" role="img" aria-label="${lbl}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+document.getElementById("objs").innerHTML=S.map(s=>`<button class="obj" data-go="statie-${s.id}" id="o${s.id}"><span class="stamp">BRAVO</span>${svgWrap(s.svg,s.name)}<span class="st">${s.place}</span><span>${s.name}</span></button>`).join("");
+document.getElementById("stations").innerHTML=S.map(s=>`<section class="page" id="p-statie-${s.id}"><div class="station">
+<div class="art">${svgWrap(s.svg,"Montajul experimentului "+s.name)}</div>
+<div><span class="tag">Stația ${s.id} · ${s.place}</span><h2>${s.name}</h2>
+<div class="box"><h3>CE CREZI?</h3><p style="margin:0">${s.q}</p>
+${s.type==="order"?`<div class="opts" id="op${s.id}">${s.opts.map((o,j)=>`<button data-ord="${s.id},${j}">${o}</button>`).join("")}</div><div class="order" id="ord${s.id}" aria-live="polite"></div><button id="clr${s.id}">Șterge ordinea</button> <button class="pri" data-chk="${s.id}">Verifică răspunsul</button><p class="fb" id="fbo${s.id}"></p><p style="margin:14px 0 0">${s.q2}</p><div class="opts">${s.opts2.map((o,j)=>`<button data-q2="${s.id},${j}">${o}</button>`).join("")}</div>`
+:`<div class="opts" id="op${s.id}">${s.opts.map((o,j)=>`<button data-opt="${s.id},${j}">${o}</button>`).join("")}</div>${s.type==="multi"?`<button class="pri" data-chk="${s.id}">Verifică răspunsul</button>`:""}`}
+<p class="fb" id="fb${s.id}" aria-live="polite"></p>
+<div class="exp" id="ex${s.id}"><h3>DESCOPERĂ EXPLICAȚIA</h3><p style="margin:0 0 8px">${s.exp}</p><p class="small" style="margin:0"><b>La simultan:</b> ${s.cls}</p></div></div>
+<div class="pager"><button data-go="pasaport">← Înapoi la pașaport</button>${s.id<5?`<button class="pri" data-go="statie-${s.id+1}">Stația ${s.id+1} →</button>`:`<button class="pri" data-go="diploma">Diploma →</button>`}</div>
+</div></div></section>`).join("");
+const sel=document.getElementById("dStatie");sel.innerHTML+=S.map(s=>`<option>${s.name}</option>`).join("");
+const sets={},ord={};let q2ok={};
+function win(id){const fb=document.getElementById("fb"+id);fb.textContent="Bravo! Ai primit ștampila în pașaport.";fb.className="fb ok";document.getElementById("ex"+id).classList.add("on");if(!st.done.includes(id)){st.done.push(id);save()}prog()}
+function miss(id,t){const fb=document.getElementById("fb"+id);fb.textContent=t||"Mai încearcă! Privește cu atenție experimentul.";fb.className="fb no"}
+function prog(){const n=st.done.length;document.getElementById("barI").style.width=n*20+"%";document.getElementById("progT").textContent=n+" din 5 stații completate";S.forEach(s=>document.getElementById("o"+s.id).classList.toggle("done",st.done.includes(s.id)));document.getElementById("dipStamps").textContent=n===5?"Toate cele 5 ștampile sunt adunate!":"Ștampile adunate: "+n+" din 5."}
+function orderBox(id){document.getElementById("ord"+id).innerHTML=(ord[id]||[]).map(j=>`<span>${S[id-1].opts[j]}</span>`).join("")}
+function show(name){if(!document.getElementById("p-"+name))name="coperta";document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+name));window.scrollTo(0,0)}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.go){location.hash=b.dataset.go;return}
+if(b.dataset.opt){const[i,j]=b.dataset.opt.split(",").map(Number),s=S[i-1];
+ if(s.type==="multi"){sets[i]=sets[i]||new Set();sets[i].has(j)?sets[i].delete(j):sets[i].add(j);b.classList.toggle("sel")}
+ else{document.querySelectorAll(`#op${i} button`).forEach(x=>x.classList.remove("sel"));b.classList.add("sel");j===s.ok?win(i):miss(i)}return}
+if(b.dataset.ord){const[i,j]=b.dataset.ord.split(",").map(Number);ord[i]=ord[i]||[];if(!ord[i].includes(j))ord[i].push(j);orderBox(i);return}
+if(b.dataset.q2){const[i,j]=b.dataset.q2.split(",").map(Number);b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");q2ok[i]=j===S[i-1].ok2;
+ if(!q2ok[i])miss(i,"Atenție! Apa filtrată nu e potabilă. Mai încearcă.");else if(q2ok["o"+i])win(i);else{const fb=document.getElementById("fb"+i);fb.textContent="Corect! Acum pune și straturile în ordine.";fb.className="fb ok"}return}
+if(b.dataset.chk){const i=+b.dataset.chk,s=S[i-1];
+ if(s.type==="multi"){const a=[...(sets[i]||[])].sort().join(),r=s.ok.join();a===r?win(i):miss(i,"Nu chiar. Gândește-te ce pune bunica în aluat.")}
+ else{const okO=(ord[i]||[]).join()===s.ok.join();const f=document.getElementById("fbo"+i);f.textContent=okO?"Straturile sunt în ordine!":"Ordinea nu e bună. Începe cu lâna, jos.";f.className="fb "+(okO?"ok":"no");q2ok["o"+i]=okO;if(okO&&q2ok[i])win(i)}return}
+if(b.id.startsWith("clr")){const i=+b.id.slice(3);ord[i]=[];orderBox(i);return}
+if(b.id==="reset"){st.done=[];save();prog()}
+});
+const F={dNume:"n",dData:"t",dStatie:"s",dInv:"i",refl:"r"};
+Object.entries(F).forEach(([id,k])=>{const el=document.getElementById(id);if(st.d[k])el.value=st.d[k];el.addEventListener("input",()=>{st.d[k]=el.value;save()})});
+if(!st.d.t){const d=new Date();document.getElementById("dData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+const route=()=>show(location.hash.slice(1));window.addEventListener("hashchange",route);route();prog();
+}
+</script>
+</body>
+</html>
