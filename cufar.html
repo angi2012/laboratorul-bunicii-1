@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cufărul bunicii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joc de clasă, vesel, cu emoție de concurs.
+   IDEA: cufărul de zestre al bunicii, încuiat cu 6 lacăte.
+   PICTURE: cufărul mare, din lemn pictat, cu lacătele care se deschid.
+   COLOUR and TYPE: lemn cald, roșu de ștergar, auriu pentru lacăte; Nunito rotunjit.
+   LAYOUT: cufărul sus, ghicitoarea deschisă dedesubt, cronometrul în bară. */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1c1612);--ink:light-dark(#2a1d14,#f3e9dc);--mute:light-dark(#6b5848,#c9b7a4);--red:light-dark(#a3221d,#e0574f);--wood:#8b5a2b;--wood2:#6e4320;--gold:#e2b13c;--card:light-dark(#fffaf3,#2a211b);--ok:light-dark(#1f6b3a,#6fcf8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input{font:inherit}button{cursor:pointer;font-weight:800;border-radius:999px;min-height:44px;padding:10px 20px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.orn{height:12px;background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,var(--ink) 0 6px,transparent 6px 12px)}
+</style>
+</head>
+<body>
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px)}
+.bar h1{margin:0;font-size:clamp(24px,4vw,34px);font-weight:900;line-height:1.05}
+.clock{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 14px;white-space:nowrap}
+.team{font-weight:800;color:var(--mute)}
+</style>
+<header>
+<div class="bar"><h1>Cufărul bunicii</h1><span class="team" id="teamT"></span><span class="clock" id="clock" aria-live="off">00:00</span></div>
+<div class="orn"></div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+.view{display:none}.view.on{display:block}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.start p.lead{font-size:19px;color:var(--mute)}
+label{display:grid;gap:6px;font-weight:800}
+input{font-size:18px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
+.rules{margin:14px 0;padding-left:20px}.rules li{margin-bottom:4px}
+.chest{width:100%;height:auto;display:block}
+.lock{cursor:pointer}.lock:focus{outline:none}.lock:focus-visible .lb{stroke:var(--red);stroke-width:5}
+.lock .sh{transition:transform .5s ease}.lock.open .sh{transform:translateY(-14px) rotate(-25deg);transform-box:fill-box;transform-origin:right bottom}
+.letters{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.letters span{width:52px;height:60px;border:3px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;background:var(--card)}
+.letters span.got{background:var(--gold);color:#2a1d14;border-color:var(--wood2)}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:20px;margin-top:14px}
+.panel h2{margin:0 0 6px;font-size:clamp(24px,3.5vw,32px);line-height:1.1}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:14px;border-radius:99px;padding:3px 12px;margin-bottom:8px}
+.q{font-size:21px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.row input{flex:1 1 220px}
+.fb{font-weight:900;min-height:1.6em;margin:10px 0 0}.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.hint{color:var(--mute);font-style:italic}
+.bonus{margin-top:12px;border-top:2px dashed var(--mute);padding-top:10px}
+.dip{text-align:center;max-width:760px;margin:0 auto;border:4px solid var(--ink);border-radius:10px;padding:clamp(22px,4vw,44px);background:var(--card);position:relative}
+.dip:before,.dip:after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,var(--ink) 0 6px,transparent 6px 12px)}
+.dip:before{top:0}.dip:after{bottom:0}
+.big{font-size:clamp(40px,8vw,72px);font-weight:900;line-height:1;margin:6px 0}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.start{grid-template-columns:minmax(0,1fr)}.letters span{width:42px;height:50px;font-size:26px}}
+</style>
+<main>
+<section class="view on" id="v-start">
+<div class="start">
+<div>
+<p class="lead">Bunica și-a încuiat cufărul de zestre cu 6 lacăte. Fiecare lacăt se deschide doar dacă răspundeți corect la o ghicitoare despre experimentele noastre. Din fiecare lacăt primiți o literă. Literele formează cuvântul secret care deschide cufărul!</p>
+<label>Numele echipei<input id="team" maxlength="30" placeholder="de exemplu: Micii cercetători" autocomplete="off"></label>
+<ul class="rules"><li>Cronometrul pornește la start.</li><li>Un indiciu adaugă 30 de secunde.</li><li>Întrebările bonus ⭐ sunt pentru cei care vor mai mult.</li></ul>
+<button class="pri" id="go">Pornim!</button>
+</div>
+<svg class="chest" viewBox="0 0 420 300" role="img" aria-label="Cufăr de zestre din lemn pictat"><use href="#chestArt"/></svg>
+</div>
+</section>
+
+<section class="view" id="v-game">
+<svg class="chest" id="chestSvg" viewBox="0 0 420 300" role="group" aria-label="Cufărul cu 6 lacăte. Alege un lacăt."></svg>
+<div class="letters" id="letters" aria-label="Literele găsite"></div>
+<div class="panel" id="qPanel"><p class="q" style="margin:0">Alegeți un lacăt de pe cufăr ca să vedeți ghicitoarea.</p></div>
+</section>
+
+<section class="view" id="v-end">
+<div class="dip">
+<p class="tag">Cufărul s-a deschis!</p>
+<p class="big">BUNICA</p>
+<h2 style="margin:6px 0">Diploma de cercetători</h2>
+<p style="font-size:19px">Echipa <b id="dTeam"></b> a deschis cufărul bunicii în <b id="dTime"></b>.</p>
+<p id="dBonus" class="small"></p>
+<p class="small">Faceți o captură de ecran ca să păstrați diploma.</p>
+<div class="row" style="justify-content:center"><button class="pri" id="again">Joacă din nou</button></div>
+</div>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="chestArt">
+<ellipse cx="210" cy="286" rx="190" ry="10" fill="#000" opacity=".15"/>
+<path d="M30 110 Q30 40 210 40 Q390 40 390 110 Z" fill="#8b5a2b" stroke="#3b2414" stroke-width="5"/>
+<path d="M50 104 Q56 58 210 56 Q364 58 370 104" fill="none" stroke="#a3221d" stroke-width="7" stroke-dasharray="14 9"/>
+<rect x="30" y="108" width="360" height="172" rx="10" fill="#6e4320" stroke="#3b2414" stroke-width="5"/>
+<rect x="46" y="124" width="328" height="140" rx="6" fill="#8b5a2b"/>
+<path d="M46 150 H374 M46 238 H374" stroke="#a3221d" stroke-width="8"/>
+<path d="M46 150 H374 M46 238 H374" stroke="#f6efe4" stroke-width="2" stroke-dasharray="6 6"/>
+<g fill="#e2b13c" stroke="#3b2414" stroke-width="2"><path d="M210 64 l10 18 l-10 18 l-10 -18 Z"/><path d="M140 74 l7 12 l-7 12 l-7 -12 Z"/><path d="M280 74 l7 12 l-7 12 l-7 -12 Z"/></g>
+</g>
+</defs></svg>
+
+<script>
+{
+const L=[
+{l:"B",name:"Florile din grădina bunicii",q:"Am pus pe apă o floare de hârtie cu petalele îndoite spre mijloc. Ce au făcut petalele?",a:["s-au deschis","s au deschis","sau deschis","deschis","deschise","se deschid","s-a deschis","sa deschis","s-au desfacut","s au desfacut","desfacut","s-au intins"],h:"Așa fac florile adevărate dimineața.",bq:"Ce a intrat în firele hârtiei și a îndreptat petalele?",ba:["apa","apa a intrat"]},
+{l:"U",name:"Oul care plutește",q:"Oul stătea la fundul paharului. Ce am pus în apă, linguriță cu linguriță, ca să urce?",a:["sare","sarea"],h:"O punem și în mâncare, dar nu e zahăr.",bq:"De ce plutim mai ușor în mare decât într-un râu?",ba:["sare","apa sarata","apa e sarata","e sarata","densitate","densitatea"]},
+{l:"N",name:"Balonul care se umflă singur",q:"Cine a „mâncat” zahărul din sticlă și a umflat balonul?",a:["drojdia","drojdie"],h:"Bunica o pune în aluatul de pâine.",bq:"Ce gaz face drojdia?",ba:["dioxid de carbon","dioxidul de carbon","co2"]},
+{l:"I",name:"Varza fermecată",q:"Zeama mov de varză roșie a întâlnit oțetul. Ce culoare s-a făcut?",a:["roz","rosu","rosie","roz-rosie","roz rosie"],h:"E culoarea florilor de măr.",bq:"Ce culoare se face zeama cu bicarbonat?",ba:["verde","albastru","verde-albastru","verde albastru","verde-albastra","albastra","verde albastra"]},
+{l:"C",name:"Filtrul de apă",q:"Apa a ieșit limpede din filtrul cu lână, cărbune, nisip și pietriș. O putem bea? Scrieți DA sau NU.",a:["nu"],h:"Microbii sunt prea mici ca să-i vedem.",bq:"Ce strat al filtrului am luat de la oaie?",ba:["lana","lâna"]},
+{l:"A",name:"Lanterna din pivniță",q:"Am prins pe rând obiecte între firele lanternei. Din ce material erau obiectele care au aprins becul?",a:["metal","din metal","de metal","metalul","metale","fier"],h:"Lingura, cuiul și moneda sunt făcute din el.",bq:"Cum se numesc materialele care NU lasă curentul să treacă?",ba:["izolatori","izolatoare","izolator","izolanti"]}
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 -]/g,"").replace(/\s+/g," ").trim();
+let st,t0,timer,cur=null;
+function fresh(){st={open:[],bonus:[],pen:0,team:""}}
+fresh();
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function elapsed(){return Date.now()-t0+st.pen*1000}
+function tick(){$("clock").textContent=fmt(elapsed())}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v))}
+function drawChest(){
+ const locks=L.map((x,i)=>{const cx=40+i*56,cy=205,o=st.open.includes(i);
+ return `<g class="lock${o?" open":""}" tabindex="0" role="button" aria-label="Lacătul ${i+1}: ${x.name}${o?", deschis":""}" data-i="${i}">
+ <path class="sh" d="M${cx+18} ${cy-6} v-14 a12 12 0 0 1 24 0 v14" fill="none" stroke="#3b2414" stroke-width="6"/>
+ <rect class="lb" x="${cx+10}" y="${cy-8}" width="40" height="34" rx="6" fill="${o?"#9cc48a":"#e2b13c"}" stroke="#3b2414" stroke-width="3"/>
+ <text x="${cx+30}" y="${cy+16}" text-anchor="middle" font-size="18" font-weight="900" font-family="Nunito,sans-serif" fill="#2a1d14">${o?x.l:i+1}</text></g>`}).join("");
+ $("chestSvg").setAttribute("viewBox","0 0 420 310");
+ $("chestSvg").innerHTML=`<use href="#chestArt"/>${locks}`;
+ $("letters").innerHTML=L.map((x,i)=>`<span class="${st.open.includes(i)?"got":""}">${st.open.includes(i)?x.l:""}</span>`).join("");
+}
+function openQ(i){cur=i;const x=L[i],done=st.open.includes(i);
+ $("qPanel").innerHTML=`<span class="tag">Lacătul ${i+1} · ${x.name}</span>
+ <p class="q">${x.q}</p>
+ ${done?`<p class="fb ok">Deschis! Litera voastră: ${x.l}</p>`:`<div class="row"><input id="ans" placeholder="Răspunsul vostru" autocomplete="off" aria-label="Răspunsul"><button class="pri" id="chk">Verifică</button><button id="hnt">Indiciu (+30 s)</button></div>
+ <p class="fb" id="fb" aria-live="polite"></p><p class="hint" id="hintT"></p>`}
+ ${done&&!st.bonus.includes(i)?`<div class="bonus"><p style="margin:0;font-weight:800">⭐ Bonus: ${x.bq}</p><div class="row"><input id="bans" placeholder="Răspuns bonus" autocomplete="off" aria-label="Răspuns bonus"><button id="bchk">Verifică bonusul</button></div><p class="fb" id="bfb" aria-live="polite"></p></div>`:done?`<p class="small">⭐ Bonus rezolvat!</p>`:""}
+ ${st.open.length===6?`<div class="row"><label style="flex:1">Cuvântul secret<input id="secret" placeholder="6 litere" autocomplete="off"></label><button class="pri" id="sec">Deschide cufărul</button></div><p class="fb" id="sfb"></p>`:""}`;
+ const a=$("ans");if(a){a.focus();a.addEventListener("keydown",e=>{if(e.key==="Enter")check()})}
+ const b=$("bans");if(b)b.addEventListener("keydown",e=>{if(e.key==="Enter")checkB()});
+ const s=$("secret");if(s){if(!a&&!b)s.focus();s.addEventListener("keydown",e=>{if(e.key==="Enter")secret()})}
+}
+function check(){const i=cur,x=L[i],v=norm($("ans").value);if(!v)return;
+ if(x.a.map(norm).includes(v)){st.open.push(i);drawChest();openQ(i);const f=$("qPanel").querySelector(".fb");if(f)f.textContent="Bravo! Lacătul s-a deschis. Litera voastră: "+x.l}
+ else{const f=$("fb");f.textContent="Nu încă. Mai încercați!";f.className="fb no"}}
+function checkB(){const i=cur,x=L[i],v=norm($("bans").value);if(!v)return;
+ if(x.ba[0]==="*"||x.ba.map(norm).includes(v)){st.bonus.push(i);openQ(i)}else{const f=$("bfb");f.textContent="Mai gândiți-vă!";f.className="fb no"}}
+function secret(){if(norm($("secret").value)==="bunica"){clearInterval(timer);const ms=elapsed();$("dTeam").textContent=st.team||"fără nume";$("dTime").textContent=fmt(ms)+" (minute:secunde)";$("dBonus").textContent=st.bonus.length?"Stele bonus câștigate: "+"⭐".repeat(st.bonus.length):"";show("end")}
+ else{const f=$("sfb");f.textContent="Așezați literele în ordinea lacătelor!";f.className="fb no"}}
+document.addEventListener("click",e=>{const lk=e.target.closest(".lock");if(lk){openQ(+lk.dataset.i);return}
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="go"){st.team=$("team").value.trim();$("teamT").textContent=st.team?"Echipa: "+st.team:"";t0=Date.now();clearInterval(timer);timer=setInterval(tick,500);drawChest();show("game")}
+ else if(b.id==="chk")check();else if(b.id==="bchk")checkB();else if(b.id==="sec")secret();
+ else if(b.id==="hnt"){st.pen+=30;$("hintT").textContent="Indiciu: "+L[cur].h;tick()}
+ else if(b.id==="again"){fresh();$("team").value="";$("teamT").textContent="";$("clock").textContent="00:00";$("qPanel").innerHTML='<p class="q" style="margin:0">Alegeți un lacăt de pe cufăr ca să vedeți ghicitoarea.</p>';show("start")}
+});
+document.addEventListener("keydown",e=>{const lk=e.target.closest&&e.target.closest(".lock");if(lk&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openQ(+lk.dataset.i)}});
+}
+</script>
+</body>
+</html>
